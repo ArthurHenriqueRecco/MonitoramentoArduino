@@ -1,4 +1,49 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estação meteorológica</title><style>
-body{font:16px system-ui;background:#edf2f7;color:#173047;margin:0}main{max-width:960px;margin:auto;padding:32px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}article{background:white;border-radius:12px;padding:24px;border-top:4px solid #167b89}strong{display:block;font-size:32px;margin:16px 0}button{padding:10px}small{color:#52677a}</style><main><h1>Estação meteorológica ESP32</h1><p>Monitoramento de sensores IoT</p><p id="status">Aguardando dados reais</p><section><article>Temperatura<strong id="t">—</strong>°C</article><article>Umidade<strong id="h">—</strong>%</article><article>Distância<strong id="d">—</strong>cm</article><article>Velocidade do vento<strong>—</strong><small>Anemômetro não instalado</small></article></section><p><button onclick="demo()">Visualizar demonstração</button> <button onclick="live()">Voltar aos dados reais</button></p><p><a href="https://thingspeak.mathworks.com/">ThingSpeak</a> · <a href="https://cloud.arduino.cc/">Arduino Cloud</a></p><small>O sensor ultrassônico mede distância, não velocidade do vento.</small></main><script>
-let simulated=false;const el=id=>document.getElementById(id);function show(a){['t','h','d'].forEach((k,i)=>el(k).textContent=a[i]===null?'—':a[i]);}function demo(){simulated=true;show([27,56,10]);el('status').textContent='DEMONSTRAÇÃO — valores fictícios';}function live(){simulated=false;show([null,null,null]);refresh();}async function refresh(){if(simulated)return;try{const res=await fetch('/data',{cache:'no-store'});if(!res.ok)throw Error();const a=await res.json();if(simulated)return;show([a.temperature,a.humidity,a.distance]);el('status').textContent='Dados do ESP32 • '+new Date().toLocaleTimeString();}catch(e){if(!simulated){show([null,null,null]);el('status').textContent='Sem conexão com ESP32. Abra o IP da placa ou use a demonstração.';}}}refresh();setInterval(refresh,3000);
-</script></html>
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Monitoramento</title>  
+  <link rel="stylesheet" href="css/main.css">
+</head>
+
+<body>
+  <b style="color: #ff0000;font-size:35px">Estação de monitoramento</b>
+  <table>
+    <tr>
+      <td style="width:50%">
+        <canvas id="an_gauge_1" data-title="Temperatura" data-units="&deg;C" width="400" height="500"
+          data-major-ticks="-20 -10 0 10 20 30 40 50 60 70" data-type="canv-gauge" data-min-value="-20"
+          data-max-value="70" data-highlights="-20 0 #4D89F2, 0 10 #25B8D9, 10 30 #0BB950, 30 40 #cc5, 40 70 #f33"
+          data-onready="setInterval( function() { 
+                  Gauge.Collection.get('an_gauge_1').setValue(27);
+                }, 200);">
+        </canvas>
+      </td>
+      <td style="width:50%">
+        <canvas id="an_gauge_2" data-title="Umidade" data-units="%" width="400" height="500"
+          data-major-ticks="0 10 20 30 40 50 60 70 80 90" data-type="canv-gauge" data-min-value="0" data-max-value="90"
+          data-highlights="0 12 #ff0000, 12 20 #ff4500, 20 30 #ffff00, 30 40 #90ee90, 40 60 #00bfff, 60 90 #0000ff"
+          data-onready="setInterval( function() { 
+                  Gauge.Collection.get('an_gauge_2').setValue(56);
+                }, 200);">
+        </canvas>
+      </td>
+
+      <td style="width:50%">
+        <canvas id="an_gauge_3" data-title="Vento" data-units="Km/h" width="400" height="500"
+          data-major-ticks="0 10 20 30 40 50 60 70 80 90" data-type="canv-gauge" data-min-value="0" data-max-value="90"
+          data-highlights="0 20 #00ff00, 20 40 #0000ff, 40 60 #ff0000, 60 90 #a47dab"
+          data-onready="setInterval( function() { 
+                  Gauge.Collection.get('an_gauge_3').setValue(10);
+                }, 200);">
+        </canvas>
+      </td>
+    </tr>
+
+  </table>
+  <b style="color: #ff0000;font-size:35px"><span id="datetime"></span></b>
+
+<script src="js/script.js"></script>
+</body>
+</html>

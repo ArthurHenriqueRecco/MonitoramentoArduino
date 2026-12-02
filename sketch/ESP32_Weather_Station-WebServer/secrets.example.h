@@ -1,5 +1,5 @@
 #pragma once
-const char* ssid = "SEU_WIFI";
-const char* password = "SUA_SENHA";
-unsigned long channelNumber = 0;
-const char* writeAPIKey = "SUA_CHAVE";
+#define WIFI_SSID "SUA_REDE"
+#define WIFI_PASSWORD "SUA_SENHA"
+#define THINGSPEAK_CHANNEL 0UL
+#define THINGSPEAK_WRITE_KEY "SUA_CHAVE"

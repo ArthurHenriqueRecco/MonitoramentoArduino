@@ -1,40 +1,21 @@
-# Estação meteorológica com ESP32 e IoT
+# Estação meteorológica ESP32 e IoT
 
-Projeto escolar em dupla. Integrantes: preencher antes da entrega.
+Projeto escolar em dupla. Integrantes: preencher.
 
-## Objetivo
-Monitorar temperatura, umidade e distância com ESP32, disponibilizar dados em uma interface web local e enviar medições ao ThingSpeak. A velocidade do vento é um requisito ainda não implementado: o HC-SR04 mede distância, não vento. Para medir vento é necessário um anemômetro compatível.
+## Componentes e funcionamento
+ESP32, DHT22 (GPIO 32), sensor ultrassônico (TRIG 26, ECHO 27). O DHT22 mede temperatura e umidade; o ultrassônico mede distância, não velocidade do vento. O firmware disponibiliza a interface original via servidor HTTP e rota /readADC e envia três campos ao ThingSpeak a cada 20 segundos.
 
-## Arquivos
-- `index.html`: interface web e demonstração identificada.
-- `sketch/`: firmware e página embarcada.
-- `docs/montagem.svg`: modelo lógico de ligação.
-- `docs/cloud.md`: configuração das plataformas.
-- `prints/`: roteiro de evidências reais.
+## Configuração
+1. Instale o pacote ESP32 e as bibliotecas DHT sensor library, Adafruit Unified Sensor e ThingSpeak no Arduino IDE.
+2. Abra o sketch em sketch/ESP32_Weather_Station-WebServer. Copie secrets.example.h para secrets.h se necessário e preencha localmente. Não publique secrets.h.
+3. Confira docs/montagem.svg antes da montagem, incluindo a adaptação de nível do ECHO.
+4. Compile, envie à placa e abra o monitor serial a 115200 baud. Acesse o IP informado na rede local. O site original depende do endpoint /readADC; GitHub Pages sozinho não fornece leituras.
+5. Configure o canal e consulte docs/cloud.md.
 
-## Montagem
-| Sensor | Pino | ESP32 |
-|---|---|---|
-| DHT22 | DATA | GPIO 32 |
-| DHT22 | VCC / GND | 3,3 V / GND |
-| HC-SR04 | TRIG | GPIO 26 |
-| HC-SR04 | ECHO | GPIO 27 por divisor de tensão adequado |
-| HC-SR04 | VCC / GND | 5 V / GND |
-
-Faça a montagem com a placa desligada e orientação do professor. O ECHO de 5 V não deve ser ligado diretamente ao ESP32. DHT22 sem módulo pode precisar de resistor pull-up.
-
-## Executar
-1. Instale o pacote ESP32 da Espressif na Arduino IDE e selecione a placa correta.
-2. Instale DHT sensor library (Adafruit), Adafruit Unified Sensor e ThingSpeak (MathWorks).
-3. Copie `secrets.example.h` para `secrets.h` na pasta do sketch e preencha localmente. Não publique credenciais.
-4. Abra o arquivo `.ino`, compile e envie à placa.
-5. Abra o monitor serial a 115200 baud e acesse o IP mostrado, na mesma rede.
-6. Configure o ThingSpeak conforme `docs/cloud.md`.
-
-## Estado do projeto
-Código revisado, sem compilação ou teste físico neste ambiente. Arduino Cloud documentado, mas não conectado. Prints reais e medição de vento pendentes. A demonstração não representa medições reais.
+## Evidências e pendências
+Adicione prints reais em prints/. Inclua os links dos dashboards da dupla quando disponíveis. Arduino Cloud possui roteiro, não integração validada. Velocidade do vento ainda não implementada. Compilação e testes físicos não verificados.
 
 ## Referências
-- https://github.com/wcrvieira/monitoraArduino
 - https://thingspeak.mathworks.com/
 - https://cloud.arduino.cc/
+- https://github.com/wcrvieira/monitoraArduino

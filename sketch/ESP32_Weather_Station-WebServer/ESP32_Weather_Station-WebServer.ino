@@ -4,6 +4,7 @@
 #include <DHT.h>                          
 #include "index.h"
 #include "ThingSpeak.h"
+#include "secrets.h"
 
 WebServer server(80);
 
@@ -14,7 +15,11 @@ DHT dht(DHTPIN, DHTTYPE);
 #define TRIG_PIN 26
 #define ECHO_PIN 27 // Corrigido: movido do GPIO 32 para evitar conflito com o DHT22
 
-#include "secrets.h"
+const char* ssid = WIFI_SSID;
+const char* password = WIFI_PASSWORD;
+
+unsigned long channelNumber = THINGSPEAK_CHANNEL;
+const char* writeAPIKey = THINGSPEAK_WRITE_KEY;
 
 WiFiClient client;
 
@@ -24,11 +29,11 @@ const unsigned long thingSpeakInterval = 20000; // 20 s (mínimo 15 s no plano g
 unsigned long lastSensorRead = 0;
 const unsigned long sensorInterval = 2000; // 2 s (respeita taxa de amostragem do DHT22)
 
-float lastTemp = NAN;
-float lastHum = NAN;
-int lastDistanceCm = -1;
+float lastTemp = 0.0;
+float lastHum = 0.0;
+unsigned int lastDistanceCm = 0;
 
-int readUltrasonicCm() {
+unsigned int readUltrasonicCm() {
   digitalWrite(TRIG_PIN, LOW);
   delayMicroseconds(2);
   digitalWrite(TRIG_PIN, HIGH);
@@ -38,7 +43,7 @@ int readUltrasonicCm() {
   // Timeout de 30000 us (~5 m) evita travamento do loop
   unsigned long duration = pulseIn(ECHO_PIN, HIGH, 30000);
   if (duration == 0) {
-    return -1;
+    return lastDistanceCm;
   }
   return (unsigned int)(duration / 58);
 }
@@ -47,8 +52,8 @@ void updateSensors() {
   float t = dht.readTemperature();
   float h = dht.readHumidity();
 
-  lastTemp = t;
-  lastHum = h;
+  if (!isnan(t)) lastTemp = t;
+  if (!isnan(h)) lastHum = h;
 
   lastDistanceCm = readUltrasonicCm();
 }
@@ -57,16 +62,16 @@ void handleRoot() {
   server.send(200, "text/html", MAIN_page);
 }
 
-void dataResponse() {
-  String content = "{\"temperature\":";
-  content += isnan(lastTemp) ? String("null") : String(lastTemp, 1);
-  content += ",\"humidity\":";
-  content += isnan(lastHum) ? String("null") : String(lastHum, 1);
-  content += ",\"distance\":";
-  content += lastDistanceCm < 0 ? String("null") : String(lastDistanceCm);
-  content += "}";
+void XML_response() {
+  String content = "<?xml version=\"1.0\" ?>";
+  content += "<inputs>";
+  content += "<analog>" + String((int)lastTemp) + "</analog>";
+  content += "<analog>" + String((int)lastHum) + "</analog>";
+  content += "<analog>" + String((int)lastDistanceCm) + "</analog>";
+  content += "</inputs>";
+
   server.sendHeader("Cache-Control", "no-cache");
-  server.send(200, "application/json", content);
+  server.send(200, "text/xml", content);
 }
 
 void setupWiFiNonBlocking(unsigned long timeoutMs = 15000) {
@@ -103,7 +108,7 @@ void setup() {
   ThingSpeak.begin(client);
 
   server.on("/", handleRoot);
-  server.on("/data", dataResponse);
+  server.on("/readADC", XML_response);
   server.begin();
   Serial.println("HTTP server started");
 
@@ -120,7 +125,7 @@ void loop() {
     updateSensors();
   }
 
-  if (channelNumber != 0 && !isnan(lastTemp) && !isnan(lastHum) && lastDistanceCm >= 0 && WiFi.status() == WL_CONNECTED && (now - lastThingSpeakUpdate >= thingSpeakInterval)) {
+  if (WiFi.status() == WL_CONNECTED && (now - lastThingSpeakUpdate >= thingSpeakInterval)) {
     lastThingSpeakUpdate = now;
 
     ThingSpeak.setField(1, lastTemp);
