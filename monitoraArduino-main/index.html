@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoramento</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+
+<body>
+
+  <b style="color: #ff0000; font-size:35px">
+    Estação de monitoramento
+  </b>
+
+  <br><br>
+
+  <button onclick="conectarArduino()">
+    Conectar Arduino
+  </button>
+
+  <span id="status">Arduino desconectado</span>
+
+  <table>
+    <tr>
+
+      <td>
+        <strong>Temperatura</strong>
+        <canvas id="an_gauge_1"
+          data-title="Temperatura"
+          data-units="&deg;C"
+          width="400" height="500"
+          data-major-ticks="-20 -10 0 10 20 30 40 50 60 70"
+          data-type="canv-gauge"
+          data-min-value="-20"
+          data-max-value="70"
+          data-highlights="-20 0 #4D89F2, 0 10 #25B8D9, 10 30 #0BB950, 30 40 #cc5, 40 70 #f33">
+        </canvas>
+      </td>
+      <td>
+        <strong>Umidade</strong>
+        <canvas id="an_gauge_2"
+          data-title="Umidade"
+          data-units="%"
+          width="400" height="500"
+          data-major-ticks="0 10 20 30 40 50 60 70 80 90 100"
+          data-type="canv-gauge"
+          data-min-value="0"
+          data-max-value="100"
+          data-highlights="0 12 #ff0000, 12 20 #ff4500, 20 30 #ffff00, 30 40 #90ee90, 40 60 #00bfff, 60 100 #0000ff">
+        </canvas>
+      </td>
+      <td>
+        <strong>Distância (cm)</strong>
+        <canvas id="an_gauge_3"
+          data-title="Ultrassônico"
+          data-units="cm"
+          width="400" height="500"
+          data-major-ticks="0 50 100 150 200 250 300 350 400"
+          data-type="canv-gauge"
+          data-min-value="0"
+          data-max-value="400"
+          data-highlights="0 100 #00ff00, 100 200 #0000ff, 200 300 #ff0000, 300 400 #a47dab">
+        </canvas>
+      </td>
+
+    </tr>
+  </table>
+
+  <b style="color: #ff0000; font-size:35px">
+    <span id="datetime"></span>
+  </b>
+
+  <script src="js/script.js"></script>
+
+</body>
+</html>
